@@ -1,0 +1,22 @@
+{
+  "name": "baselines_g1",
+  "controllers": [
+    "fixed_time",
+    "max_pressure"
+  ],
+  "scenarios": [
+    "normal",
+    "rush",
+    "unseen"
+  ],
+  "split": "test",
+  "episodes": 20,
+  "log_episodes": false,
+  "config": "env_2x2.yaml",
+  "git_commit": "dd530729898f45d9716332e015929999aaf8e383",
+  "git_dirty": false,
+  "config_fingerprint": "b232a61ea1e6",
+  "sumo_version": "1.29.0",
+  "python_version": "3.12.16",
+  "platform": "Windows"
+}
