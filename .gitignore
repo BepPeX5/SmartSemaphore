@@ -1,0 +1,30 @@
+# NB: la cartella `env/` è CODICE del progetto (l'ambiente SUMO), non un virtualenv: non ignorarla.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# generati: si ricreano con un comando
+.cache/
+runs/
+data/
+*.net.xml
+*.rou.xml
+tripinfo*.xml
+
+# pesi e dataset (vedi artifacts/README.md)
+*.pt
+*.pth
+*.npz
+
+# segreti e file personali
+.env
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
