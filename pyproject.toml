@@ -1,0 +1,64 @@
+[project]
+name = "smart-semaphore"
+version = "0.1.0"
+description = "Semafori intelligenti: Multi-Agent RL con previsioni LSTM su SUMO"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "eclipse-sumo==1.29.0",
+    "sumo-data==1.29.0",  # la 1.29.0.1 esiste solo per Linux
+    "libsumo==1.29.0",
+    "traci==1.29.0",
+    "sumolib==1.29.0",
+    "pettingzoo==1.28.0",
+    "gymnasium==1.4.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "pyyaml>=6.0.2",
+]
+
+# PyTorch serve ai moduli neurali (agents_rl, predictor_rnn), non all'ambiente.
+# Scegliere UNA variante: `uv sync --extra cu130` (GPU NVIDIA) oppure `uv sync --extra cpu`.
+[project.optional-dependencies]
+cpu = ["torch==2.14.1"]
+cu130 = ["torch==2.14.1"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.9"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["env", "agents_rl", "predictor_rnn", "evaluation", "scripts"]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cu130" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cu130", marker = "sys_platform != 'darwin'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]

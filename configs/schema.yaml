@@ -1,0 +1,32 @@
+# Contratto leggibile dalle macchine. tests/test_contracts.py verifica che il codice lo rispetti.
+# Spiegazione completa: docs/INTERFACES.md
+contract_version: "0.1.0"
+status: proposed   # diventa "approved" quando entrambi hanno approvato la PR
+
+intersections_2x2: [I00, I01, I10, I11]   # I<riga><colonna>, riga 0 = nord, colonna 0 = ovest
+
+# Ordine delle 8 corsie in ingresso, IDENTICO per ogni incrocio: è l'asse "lanes" di ogni array.
+# <lato da cui arriva il veicolo>_<manovra>;  TR = dritto + destra, L = solo sinistra
+lanes: [N_TR, N_L, E_TR, E_L, S_TR, S_L, W_TR, W_L]
+
+# Indice dell'azione = fase verde. Tutte le azioni sono sempre valide.
+actions:
+  NS_TR: [N_TR, S_TR]
+  NS_L: [N_L, S_L]
+  EW_TR: [E_TR, W_TR]
+  EW_L: [E_L, W_L]
+
+observation:
+  dtype: float32
+  size: 21
+  fields:                    # nell'ordine in cui sono concatenati
+    - {name: phase_one_hot, size: 4, unit: "0/1"}
+    - {name: phase_elapsed, size: 1, unit: "secondi di fase / 60, limitato a 1"}
+    - {name: lane_density, size: 8, unit: "veicoli / capienza corsia, limitato a 1"}
+    - {name: lane_queue, size: 8, unit: "veicoli fermi / capienza corsia, limitato a 1"}
+
+forecast:
+  interval_sec: 10
+  history_steps: 30
+  horizon_steps: 6
+  unit: "veicoli per intervallo, NON normalizzati"

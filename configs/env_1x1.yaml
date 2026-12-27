@@ -1,0 +1,16 @@
+# Incrocio singolo: primo banco di prova per il DQN prima di passare alla 2x2.
+# Ogni valore è motivato in docs/DECISIONS.md. Cambiarli = cambiare il contratto (serve l'ok di entrambi).
+network:
+  rows: 1
+  cols: 1
+  block_length_m: 200.0      # distanza fra i centri di incroci adiacenti
+  speed_limit_mps: 13.89     # 50 km/h
+  detector_distance_m: 100.0 # spira che conta gli arrivi, distanza dalla linea di stop
+signal:
+  control_interval_sec: 10   # un'azione per semaforo ogni 10 s
+  yellow_sec: 3              # se la fase cambia: 3 s di giallo + 7 s di verde
+episode:
+  duration_sec: 3600
+forecast:
+  history_steps: 30          # passato visibile al predittore: 30 x 10 s = 5 min
+  horizon_steps: 6           # futuro previsto: 6 x 10 s = 1 min
