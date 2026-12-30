@@ -20,6 +20,8 @@ E3 nel piano è facoltativo, ma lo consigliamo: senza, un vantaggio di E2 non si
 | val | da 1.000.000 | `normal`, `rush` | iperparametri, scelta del checkpoint |
 | test | da 2.000.000 | `normal`, `rush`, `unseen` | **solo** numeri finali |
 
+Gli imprevisti (`condition`) sono una prova di robustezza **a parte**: i confronti E0-E3 si fanno con `none`, e i risultati con imprevisti si riportano in una tabella separata.
+
 ## Regole del confronto
 
 1. Stessi episodi di test per tutti: stesso seed significa stessa domanda. Si confrontano quindi le **differenze appaiate** episodio per episodio, più precise delle medie separate.

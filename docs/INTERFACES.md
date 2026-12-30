@@ -20,6 +20,32 @@ Tutti gli array usano gli assi `[incroci, corsie]` in questo ordine.
 - **Corsie in ingresso**, uguali per ogni incrocio: `N_TR, N_L, E_TR, E_L, S_TR, S_L, W_TR, W_L`. La lettera è il lato **da cui arriva** il veicolo; `TR` = dritto o destra, `L` = solo sinistra.
 - L'id SUMO corrispondente si ottiene con `GridTopology.incoming_lanes("I00")`, per esempio `N0_I00_1` per `N_L`.
 
+## Reti disponibili
+
+| Configurazione | Incroci | Uso |
+|---|---:|---|
+| `env_1x1.yaml` | 1 | prove rapide |
+| `env_2x2.yaml` | 4 | sviluppo ed esperimento principale |
+| `env_4x4.yaml` | 16 | rete grande, come nel paper |
+
+Le shape qui sotto sono scritte per 4 incroci: sulla 4x4 l'asse degli incroci vale 16. Conviene quindi un predittore che tratti **ogni incrocio come un esempio separato**, con gli stessi pesi per tutti: funziona su entrambe le reti senza riaddestrarlo.
+
+## Imprevisti
+
+Oltre allo scenario, che decide quante auto arrivano, `reset` accetta una **condizione**, che decide cosa succede sulla strada: `env.reset(seed=0, options={"scenario": "rush", "condition": "incident"})`. Il valore predefinito è `none`.
+
+| Condizione | Cosa succede |
+|---|---|
+| `lane_closure` | un mezzo da lavoro chiude una corsia per 21-30 minuti |
+| `incident` | la strada è chiusa del tutto per 3-5 minuti, poi una corsia riapre; in tutto 10-15 minuti |
+| `rain` | auto più lente del 15% e più distanziate |
+| `pedestrians` | 300 pedoni l'ora per incrocio; chi svolta a destra dà la precedenza |
+
+- La domanda di auto non cambia: stesso scenario e seed, stesse auto con e senza imprevisto.
+- Osservazioni, azioni, reward, storia e formato del dataset non cambiano. Gli agenti e il predittore **non vengono avvisati** dell'imprevisto.
+- I mezzi che bloccano la strada non sono contati né come veicoli né come arrivi.
+- Con `pedestrians` le metriche contengono anche `mean_pedestrian_delay_s`.
+
 ## Agenti RL
 
 **Azione**: un intero, l'indice della fase verde. Tutte le azioni sono sempre valide.
@@ -87,6 +113,6 @@ Ogni episodio registrato produce `<id>.npz` e `<id>.json`. Asse 0 = tempo, un el
 | `phase` | `[360, 4]` | azione applicata nell'intervallo |
 | `rewards` | `[360, 4]` | |
 
-Il JSON contiene scenario, seed, split, controller, versioni e metriche finali.
+Il JSON contiene scenario, condizione, seed, split, controller, versioni e metriche finali.
 
 **Attenzione al leakage**: la stessa coppia (scenario, seed) genera la stessa domanda con qualunque controller. Se si registrano più controller, si divide per seed e mai per file. Gli split di `episode_seed()` lo garantiscono già.

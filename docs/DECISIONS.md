@@ -66,3 +66,19 @@ Limite: tutti gli incroci hanno lo stesso ciclo senza sfasamento, cioè non c'è
 ## D10. Le metriche contano tutti i veicoli
 
 Il ritardo include i veicoli ancora in rete a fine episodio e quelli rimasti fuori per mancanza di spazio. I veicoli bloccati non vengono teletrasportati, come farebbe SUMO di default: altrimenti un ingorgo si risolverebbe da solo.
+
+## D13. Rete 4x4 accanto alla 2x2
+
+*30 dicembre 2026. D11 e D12 riguardano il DQN e stanno sul branch del RL.* La 4x4 ha 16 incroci come il paper e ogni agente vede gli stessi 21 numeri, quindi una politica passa da una rete all'altra. La 2x2 resta la rete principale perché un episodio costa molto meno.
+
+*Scartato*: una mappa reale. Gli incroci sarebbero tutti diversi e cadrebbe l'idea di una rete neurale condivisa.
+
+## D14. Imprevisti separati dagli scenari
+
+*30 dicembre 2026, da confermare con B.* Corsia chiusa, incidente, pioggia e pedoni sono un'opzione a parte (`condition`), spenta di default. Così i risultati già ottenuti restano validi, e lo stesso traffico si confronta con e senza imprevisto. Il contratto fra i moduli non cambia.
+
+- **Blocchi**: un veicolo in sosta che gli altri aggirano. Un veicolo "lentissimo" non bastava: SUMO cambiava corsia all'ostacolo e lasciava ferme le auto dietro.
+- **Pioggia**: -15% di velocità e distanza di 1,2 s invece di 1,0. La FHWA riporta, su strade con semafori, -10/-25% di velocità e -2/-21% di flusso di saturazione ([fonte](https://ops.fhwa.dot.gov/weather/roadimpact.htm)). Il ritardo è calcolato rispetto a un viaggio libero *sotto la pioggia*.
+- **Pedoni**: attraversano mentre passano le auto parallele, senza fasi in più. Limite: l'agente non li vede e non viene premiato se aspettano poco, quindi il loro ritardo va sempre riportato.
+
+*Scartato*: chiudere la corsia intera nella rete. Ogni corsia serve manovre diverse, quindi alcune auto non avrebbero avuto alcun modo di proseguire.

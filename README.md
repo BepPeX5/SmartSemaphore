@@ -41,9 +41,12 @@ L'ultimo comando simula un'ora di traffico in circa un secondo e deve finire con
 | Cosa | Comando |
 |---|---|
 | Guardare i semafori all'opera | `python -m scripts.smoke_env --gui --scenario rush` |
-| Test (pochi secondi) | `pytest -n auto` |
+| Provare un imprevisto | `python -m scripts.smoke_env --gui --scenario rush --condition incident` |
+| Test (meno di un minuto) | `pytest -n auto` |
 | Stile | `ruff check . && ruff format .` |
 | Confrontare controller | `python -m scripts.run_experiment --name prova --split val --episodes 10` |
+| Lo stesso su 16 incroci | aggiungere `--config configs/env_4x4.yaml` |
+| Lo stesso con imprevisti | aggiungere `--conditions lane_closure incident rain pedestrians` |
 | Creare il dataset per l'LSTM | `python -m scripts.run_experiment --name dataset_train --split train --episodes 100 --scenarios normal rush --log-episodes` |
 
 ## Mappa del repository
