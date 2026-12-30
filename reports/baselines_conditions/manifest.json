@@ -1,0 +1,28 @@
+{
+  "name": "base_cond",
+  "controllers": [
+    "fixed_time",
+    "max_pressure"
+  ],
+  "scenarios": [
+    "normal",
+    "rush"
+  ],
+  "conditions": [
+    "none",
+    "lane_closure",
+    "incident",
+    "rain",
+    "pedestrians"
+  ],
+  "split": "val",
+  "episodes": 20,
+  "log_episodes": false,
+  "config": "env_2x2.yaml",
+  "git_commit": "7a051415bbfc91c07ce4668eff9605f3e00f34dd",
+  "git_dirty": false,
+  "config_fingerprint": "b232a61ea1e6",
+  "sumo_version": "1.29.0",
+  "python_version": "3.12.16",
+  "platform": "Windows"
+}

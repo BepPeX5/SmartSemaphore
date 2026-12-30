@@ -1,0 +1,24 @@
+{
+  "name": "base_4x4",
+  "controllers": [
+    "fixed_time",
+    "max_pressure"
+  ],
+  "scenarios": [
+    "normal",
+    "rush"
+  ],
+  "conditions": [
+    "none"
+  ],
+  "split": "val",
+  "episodes": 20,
+  "log_episodes": false,
+  "config": "env_4x4.yaml",
+  "git_commit": "7a051415bbfc91c07ce4668eff9605f3e00f34dd",
+  "git_dirty": false,
+  "config_fingerprint": "3dac53e7fb92",
+  "sumo_version": "1.29.0",
+  "python_version": "3.12.16",
+  "platform": "Windows"
+}
