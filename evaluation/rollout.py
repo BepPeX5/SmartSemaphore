@@ -13,9 +13,10 @@ def run_episode(
     scenario: str,
     seed: int,
     logger: EpisodeLogger | None = None,
+    condition: str = "none",
 ) -> dict[str, float]:
     """Restituisce le metriche finali più il ritorno medio per agente e la coda media."""
-    env.reset(seed=seed, options={"scenario": scenario})
+    env.reset(seed=seed, options={"scenario": scenario, "condition": condition})
     controller.reset(env.config.signal.control_interval_sec)
     total_reward, total_queue, steps = 0.0, 0.0, 0
     while env.agents:

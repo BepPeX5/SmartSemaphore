@@ -67,10 +67,13 @@ class GridTopology:
     def incoming_edge(self, intersection: str, side: str) -> str:
         return f"{self.neighbor(intersection, side)}_{intersection}"
 
-    def incoming_lanes(self, intersection: str) -> tuple[str, ...]:
-        """Id SUMO delle 8 corsie in ingresso, nell'ordine di LANE_LABELS."""
+    def incoming_lanes(self, intersection: str, pedestrians: bool = False) -> tuple[str, ...]:
+        """Id SUMO delle 8 corsie in ingresso, nell'ordine di LANE_LABELS.
+
+        Sulla rete con i pedoni l'indice 0 è il marciapiede e le corsie scalano di uno.
+        """
         return tuple(
-            f"{self.incoming_edge(intersection, side)}_{index}"
+            f"{self.incoming_edge(intersection, side)}_{index + pedestrians}"
             for side in SIDES
             for index in range(len(MOVEMENTS))
         )
@@ -121,6 +124,16 @@ def green_state(controlled_lanes: list[str], lane_order: tuple[str, ...], phase:
     return "".join("G" if label_of[lane] in served else "r" for lane in controlled_lanes)
 
 
+def crossing_state(phase: int, walk: bool) -> str:
+    """Stato delle quattro strisce pedonali di un incrocio, nell'ordine di SIDES.
+
+    Si attraversa un lato mentre passano le auto parallele: i lati est e ovest con `NS_TR`, i lati
+    nord e sud con `EW_TR`. Le auto che svoltano a destra trovano i pedoni e danno la precedenza.
+    """
+    open_sides = {"NS_TR": "EW", "EW_TR": "NS"}.get(PHASE_NAMES[phase], "")
+    return "".join("G" if walk and side in open_sides else "r" for side in SIDES)
+
+
 def yellow_state(current: str, following: str) -> str:
     """Giallo solo per i collegamenti che stanno per perdere il verde."""
     return "".join(
@@ -128,11 +141,16 @@ def yellow_state(current: str, following: str) -> str:
     )
 
 
-def build_network(config: NetworkConfig, cache_dir: Path | None = None) -> Path:
-    """Genera (una volta sola) il file `.net.xml` con netconvert e ne restituisce il percorso."""
+def build_network(
+    config: NetworkConfig, cache_dir: Path | None = None, pedestrians: bool = False
+) -> Path:
+    """Genera (una volta sola) il file `.net.xml` con netconvert e ne restituisce il percorso.
+
+    Con `pedestrians=True` aggiunge marciapiedi e strisce: è un file di rete diverso.
+    """
     cache_dir = cache_dir or ROOT / ".cache" / "networks"
     params = "_".join(f"{v:g}" for v in asdict(config).values())
-    target = cache_dir / f"grid_{params}.net.xml"
+    target = cache_dir / f"grid_{params}{'_ped' * pedestrians}.net.xml"
     if target.exists():
         return target
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -164,10 +182,16 @@ def build_network(config: NetworkConfig, cache_dir: Path | None = None) -> Path:
                 for out in topology.downstream_edges(node, side, movement):
                     connections.append(
                         f'<connection from="{topology.incoming_edge(node, side)}" to="{out}" '
-                        f'fromLane="{index}" toLane="{index}"/>'
+                        f'fromLane="{index + pedestrians}" toLane="{index + pedestrians}"/>'
                     )
+            if pedestrians:
+                connections.append(
+                    f'<crossing node="{node}" edges="{other}_{node} {node}_{other}" width="3"/>'
+                )
+    sidewalk = 'sidewalkWidth="2" ' if pedestrians else ""
     edge_xml = [
-        f'<edge id="{a}_{b}" from="{a}" to="{b}" numLanes="2" speed="{config.speed_limit_mps}"/>'
+        f'<edge id="{a}_{b}" from="{a}" to="{b}" numLanes="2" {sidewalk}'
+        f'speed="{config.speed_limit_mps}"/>'
         for a, b in sorted(edges)
     ]
 

@@ -14,18 +14,18 @@ HEADLINE_METRICS = {
 
 
 def summarize(results: pd.DataFrame) -> pd.DataFrame:
-    """Media e deviazione standard fra episodi, per scenario e controller."""
-    grouped = results.groupby(["scenario", "controller"], sort=False)
+    """Media e deviazione standard fra episodi, per scenario, condizione e controller."""
+    grouped = results.groupby(["scenario", "condition", "controller"], sort=False)
     return grouped[list(HEADLINE_METRICS)].agg(["mean", "std"])
 
 
 def to_markdown(summary: pd.DataFrame) -> str:
     """Tabella pronta per i documenti: nessun numero va mai ricopiato a mano."""
     lines = [
-        "| Scenario | Controller | " + " | ".join(HEADLINE_METRICS.values()) + " |",
-        "|---|---|" + "---:|" * len(HEADLINE_METRICS),
+        "| Scenario | Condizione | Controller | " + " | ".join(HEADLINE_METRICS.values()) + " |",
+        "|---|---|---|" + "---:|" * len(HEADLINE_METRICS),
     ]
-    for (scenario, controller), row in summary.iterrows():
+    for (scenario, condition, controller), row in summary.iterrows():
         cells = [f"{row[m, 'mean']:.1f} ± {row[m, 'std']:.1f}" for m in HEADLINE_METRICS]
-        lines.append(f"| {scenario} | {controller} | " + " | ".join(cells) + " |")
+        lines.append(f"| {scenario} | {condition} | {controller} | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"

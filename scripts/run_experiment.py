@@ -1,6 +1,7 @@
 """Valuta uno o più controller sugli stessi episodi, in parallelo.
 
     python -m scripts.run_experiment --name baselines --split test --episodes 20
+    python -m scripts.run_experiment --name imprevisti --conditions incident rain
 
 Con `--log-episodes` salva anche gli episodi completi: è così che si crea il dataset per l'LSTM.
 
@@ -23,6 +24,7 @@ from typing import NamedTuple
 
 import pandas as pd
 
+from env.conditions import CONDITIONS
 from env.config import DEFAULT_CONFIG, ROOT, load_config
 from env.logging import EpisodeLogger, run_metadata
 from env.network import build_network
@@ -37,6 +39,7 @@ class Job(NamedTuple):
     config_path: str
     controller: str
     scenario: str
+    condition: str
     split: str
     seed: int
     episodes_dir: str | None
@@ -46,16 +49,19 @@ class Job(NamedTuple):
 def run_job(job: Job) -> dict:
     env = TrafficEnv(load_config(job.config_path))
     logger = EpisodeLogger() if job.episodes_dir else None
-    metrics = run_episode(env, make_controller(job.controller), job.scenario, job.seed, logger)
+    controller = make_controller(job.controller)
+    metrics = run_episode(env, controller, job.scenario, job.seed, logger, job.condition)
     row = {
         "scenario": job.scenario,
+        "condition": job.condition,
         "controller": job.controller,
         "split": job.split,
         "seed": job.seed,
         **metrics,
     }
     if logger is not None:
-        episode_id = f"{job.scenario}_{job.controller.replace(':', '_')}_{job.seed}"
+        family = job.scenario if job.condition == "none" else f"{job.scenario}_{job.condition}"
+        episode_id = f"{family}_{job.controller.replace(':', '_')}_{job.seed}"
         logger.save(Path(job.episodes_dir), episode_id, {**row, "run": job.metadata})
     return row
 
@@ -66,6 +72,7 @@ def main() -> None:
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--controllers", nargs="+", default=["fixed_time", "max_pressure"])
     parser.add_argument("--scenarios", nargs="+", default=None, choices=SCENARIOS)
+    parser.add_argument("--conditions", nargs="+", default=["none"], choices=CONDITIONS)
     parser.add_argument("--split", default="val", choices=SPLIT_OFFSETS)
     parser.add_argument("--episodes", type=int, default=10, help="episodi per scenario")
     parser.add_argument("--log-episodes", action="store_true")
@@ -80,19 +87,22 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     config = load_config(args.config)
-    build_network(config.network)
+    for pedestrians in {condition == "pedestrians" for condition in args.conditions}:
+        build_network(config.network, pedestrians=pedestrians)
     metadata = run_metadata(config)
     jobs = [
         Job(
             args.config,
             controller,
             scenario,
+            condition,
             args.split,
             episode_seed(args.split, index, scenario),
             str(out / "episodes") if args.log_episodes else None,
             metadata,
         )
         for scenario in scenarios
+        for condition in args.conditions
         for controller in args.controllers
         for index in range(args.episodes)
     ]

@@ -11,6 +11,7 @@ import time
 
 import libsumo
 
+from env.conditions import CONDITIONS
 from env.config import DEFAULT_CONFIG, load_config
 from env.traffic_env import TrafficEnv
 from env.traffic_generation import SCENARIOS
@@ -23,6 +24,7 @@ def main() -> None:
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--controller", default="max_pressure")
     parser.add_argument("--scenario", default="normal", choices=SCENARIOS)
+    parser.add_argument("--condition", default="none", choices=CONDITIONS)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--gui", action="store_true", help="apre sumo-gui (rallentato)")
     args = parser.parse_args()
@@ -38,7 +40,8 @@ def main() -> None:
 
     env = TrafficEnv(load_config(args.config), gui=args.gui)
     start = time.perf_counter()
-    metrics = run_episode(env, make_controller(args.controller), args.scenario, args.seed)
+    controller = make_controller(args.controller)
+    metrics = run_episode(env, controller, args.scenario, args.seed, condition=args.condition)
     print(f"Episodio  {args.controller} / {args.scenario} in {time.perf_counter() - start:.1f} s")
     for name, value in metrics.items():
         print(f"  {name:<20} {value:10.1f}")
