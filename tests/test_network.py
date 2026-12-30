@@ -9,7 +9,7 @@ from env.config import ROOT, load_config
 from env.network import PHASE_NAMES, GridTopology, build_network, green_state, yellow_state
 
 
-@pytest.mark.parametrize("rows,cols", [(1, 1), (2, 2), (3, 3)])
+@pytest.mark.parametrize("rows,cols", [(1, 1), (2, 2), (4, 4)])
 def test_routes_connect_every_boundary_pair(rows, cols):
     topology = GridTopology(rows, cols)
     n = len(topology.boundary_nodes)
@@ -23,7 +23,7 @@ def test_routes_connect_every_boundary_pair(rows, cols):
             )
 
 
-@pytest.mark.parametrize("config_name", ["env_1x1.yaml", "env_2x2.yaml"])
+@pytest.mark.parametrize("config_name", ["env_1x1.yaml", "env_2x2.yaml", "env_4x4.yaml"])
 def test_green_phases_have_no_conflicts_and_serve_every_link(config_name):
     config = load_config(ROOT / "configs" / config_name).network
     path = build_network(config)
